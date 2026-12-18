@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pascal Tweaks</title>
+<meta name="description" content="Pascal Tweaks is a Windows tweaker with clear states, safe changes, and one-click undo.">
+<link rel="icon" href="images/PascalTweaks.ico">
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --surface-1: #121418;
+    --surface-2: #181b21;
+    --line: rgba(255,255,255,0.08);
+    --text: #e6e8eb;
+    --muted: #9aa1ab;
+    --dim: #5f6670;
+    --accent: #5b9dff;
+    --accent-hover: #7cb0ff;
+    --accent-dark: #101f33;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: 66px;
+    background: #0b0c0e;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav .wrap {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 100%;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: 2px; font-size: 13px; }
+  .brand img { width: 38px; height: 38px; object-fit: contain; }
+  .topnav {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #0e1013;
+  }
+  .topnav-indicator {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 0;
+    height: calc(100% - 8px);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+    transition: left 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+                width 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .topnav a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.15s ease;
+  }
+  .topnav a:hover,
+  .topnav a.active { color: var(--text); }
+  .topbar-meta {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--dim);
+    font-size: 12px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 9px;
+    background: var(--accent); color: #0b0c0e;
+    font-weight: 600; font-size: 14px;
+    transition: background 0.2s ease;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn.ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--line);
+  }
+  .btn.ghost:hover { border-color: var(--accent); background: transparent; }
+  .topbar-meta .btn { padding: 8px 14px; font-size: 13px; }
+
+  .hero { padding: 96px 0 72px; }
+  .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 1.4px;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .hero h1 {
+    margin-top: 14px;
+    font-size: 56px; font-weight: 650; line-height: 1.05; letter-spacing: -1.6px;
+    max-width: 720px;
+  }
+  .hero p.lead { margin-top: 20px; color: var(--muted); font-size: 18px; max-width: 620px; }
+  .hero .actions { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero figure {
+    margin-top: 56px;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--surface-1); overflow: hidden;
+  }
+  .hero figure img { width: 100%; height: auto; }
+
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--dim);
+  }
+  h2 { margin-top: 10px; font-size: 30px; font-weight: 600; letter-spacing: -0.6px; }
+  .section-lead { margin-top: 12px; color: var(--muted); max-width: 620px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 40px; }
+  .card {
+    padding: 24px; background: var(--surface-1);
+    border: 1px solid var(--line); border-radius: 12px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .card:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--surface-2); }
+  .card h3 { font-size: 16px; font-weight: 600; }
+  .card p { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+  .shots { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 40px; }
+  .shots figure {
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface-1); overflow: hidden;
+  }
+  .shots img { width: 100%; height: auto; }
+  .shots figcaption { padding: 14px 18px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+
+  .steps { margin-top: 40px; display: grid; gap: 12px; max-width: 720px; }
+  .step {
+    display: grid; grid-template-columns: 40px 1fr; gap: 16px; align-items: start;
+    padding: 18px 20px; background: var(--surface-1);
+    border: 1px solid var(--line); border-radius: 12px;
+  }
+  .step .n {
+    display: grid; place-items: center; width: 32px; height: 32px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 8px; color: var(--accent); font-size: 13px; font-weight: 600;
+  }
+  .step p { color: var(--muted); font-size: 14px; }
+  .step strong { color: var(--text); font-weight: 600; font-size: 15px; }
+
+  .note {
+    margin-top: 24px; max-width: 720px; padding: 16px 18px;
+    border: 1px solid var(--line); border-left: 2px solid var(--accent);
+    border-radius: 10px; color: var(--muted); font-size: 14px;
+  }
+
+  .cta {
+    margin-top: 8px; padding: 56px 40px; text-align: left;
+    background: var(--surface-1); border: 1px solid var(--line); border-radius: 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+  }
+  .cta h2 { margin-top: 0; font-size: 26px; }
+  .cta p { margin-top: 8px; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--dim); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  footer nav { display: flex; gap: 20px; }
+  footer a:hover { color: var(--text); }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      900px circle at 88% -8%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 60%
+    );
+  }
+
+  @media (max-width: 860px) {
+    .hero h1 { font-size: 40px; }
+    .grid-3, .shots { grid-template-columns: 1fr; }
+    .topnav { display: none; }
+    .nav .wrap { grid-template-columns: 1fr auto; }
+    .cta { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" id="top">
+      <img src="images/PascalTweaks.ico" alt="">
+      PASCAL TWEAKS
+    </a>
+    <nav class="topnav" id="topnav">
+      <span class="topnav-indicator" id="topnav-indicator"></span>
+      <a href="#features" class="active">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#install">Install</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="topbar-meta">
+      <span>v1.0.10</span>
+      <a class="btn" href="https://payhip.com/PASCALTECH" target="_blank" rel="noopener">Get Pascal Tweaks</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <p class="eyebrow">Windows 11 tweaker</p>
+    <h1>Tune Windows, and see exactly what changed.</h1>
+    <p class="lead">Every tweak shows its current state, backs up the original setting before it changes anything, and can be undone from one screen.</p>
+    <div class="actions">
+      <a class="btn" href="https://payhip.com/PASCALTECH" target="_blank" rel="noopener">Get Pascal Tweaks</a>
+      <a class="btn ghost" href="#install">How it installs</a>
+    </div>
+    <figure>
+      <img src="images/overview.png" alt="Pascal Tweaks overview page showing system status and device details">
+    </figure>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="section-label">Features</p>
+      <h2>Clear states, clean changes</h2>
+      <p class="section-lead">Built to be read, not just run. You always know what the app is about to change.</p>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Live status</h3>
+          <p>CPU, GPU, memory, and temperatures update while you work, with your hardware listed at the top.</p>
+        </article>
+        <article class="card">
+          <h3>Tweaks by category</h3>
+          <p>Performance, graphics, network, privacy, power, and input, each with its own clear state.</p>
+        </article>
+        <article class="card">
+          <h3>Undo any change</h3>
+          <p>Each change saves the original value first. Revert one tweak, or restore everything from the Applied page.</p>
+        </article>
+        <article class="card">
+          <h3>Debloat and startup</h3>
+          <p>Remove preinstalled apps and choose which programs start with Windows.</p>
+        </article>
+        <article class="card">
+          <h3>Packages</h3>
+          <p>Install a curated list of trusted apps through WinGet, selected together in one step.</p>
+        </article>
+        <article class="card">
+          <h3>Already-applied detection</h3>
+          <p>Pascal reads the registry and shows tweaks that are already on, so it won't change them again.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <p class="section-label">Screens</p>
+      <h2>Inside the app</h2>
+      <div class="shots">
+        <figure>
+          <img src="images/login.png" alt="Sign-in screen">
+          <figcaption>Sign-in with your license key</figcaption>
+        </figure>
+        <figure>
+          <img src="images/tweaks.png" alt="Tuning page with categories and tweak cards">
+          <figcaption>Tuning, by category, with the state of each tweak</figcaption>
+        </figure>
+        <figure>
+          <img src="images/cleanup.png" alt="Cleanup page listing installed apps and startup entries">
+          <figcaption>Cleanup, for apps and startup entries</figcaption>
+        </figure>
+        <figure>
+          <img src="images/applied.png" alt="Applied page listing active tweaks with undo">
+          <figcaption>Applied, with undo for every change</figcaption>
+        </figure>
+        <figure>
+          <img src="images/settings.png" alt="Settings page with accent color and recovery options">
+          <figcaption>Settings, with accent colors and recovery tools</figcaption>
+        </figure>
+        <figure>
+          <img src="images/install.png" alt="Installs page with trusted apps ready to install through WinGet">
+          <figcaption>Installs, through WinGet from a curated list</figcaption>
+        </figure>
+        <figure>
+          <img src="images/tools.png" alt="Tools page with startup, activity log, and support">
+          <figcaption>Tools for startup, activity, and support</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <p class="section-label">Install</p>
+      <h2>Up and running in a few minutes</h2>
+      <div class="steps">
+        <div class="step">
+          <span class="n">1</span>
+          <div><strong>Download and extract</strong><p>Extract the whole folder. Running the exe from inside the archive won't work.</p></div>
+        </div>
+        <div class="step">
+          <span class="n">2</span>
+          <div><strong>Run as administrator</strong><p>Tweaks change system settings, so the app asks for administrator rights.</p></div>
+        </div>
+        <div class="step">
+          <span class="n">3</span>
+          <div><strong>Sign in</strong><p>Use the license key from your purchase email. Each key is tied to one PC.</p></div>
+        </div>
+        <div class="step">
+          <span class="n">4</span>
+          <div><strong>Create a restore point</strong><p>Use the button on the Overview page before you make larger changes.</p></div>
+        </div>
+      </div>
+      <p class="note">Windows SmartScreen may warn about the app because it isn't code-signed yet. Choose More info, then Run anyway. Some antivirus programs flag tuning tools as false positives. If that happens, add an exception for the folder.</p>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <p class="section-label">About</p>
+      <h2>Made by one developer</h2>
+      <p class="section-lead">Pascal Tweaks is built and supported by one developer. Feedback, bug reports, and feature requests go to the Discord, where you can talk to the person building it.</p>
+      <div class="cta" style="margin-top: 40px;">
+        <div>
+          <h2>Get Pascal Tweaks</h2>
+          <p>Available on Payhip. Your license key arrives by email.</p>
+        </div>
+        <a class="btn" href="https://payhip.com/PASCALTECH" target="_blank" rel="noopener">Buy on Payhip</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Pascal Tweaks</span>
+    <nav>
+      <a href="https://payhip.com/PASCALTECH" target="_blank" rel="noopener">Store</a>
+      <a href="https://discord.gg/SY9gNCMsXZ" target="_blank" rel="noopener">Discord</a>
+      <a href="https://youtube.com/@z4vso" target="_blank" rel="noopener">YouTube</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById("topnav");
+  const indicator = document.getElementById("topnav-indicator");
+  const links = [...nav.querySelectorAll("a")];
+
+  function moveIndicator(link) {
+    if (!link) return;
+    indicator.style.left = link.offsetLeft + "px";
+    indicator.style.width = link.offsetWidth + "px";
+  }
+  function currentLink() {
+    return nav.querySelector("a.active");
+  }
+
+  links.forEach(link => {
+    link.addEventListener("mouseenter", () => moveIndicator(link));
+    link.addEventListener("focus", () => moveIndicator(link));
+    link.addEventListener("click", () => {
+      links.forEach(l => l.classList.toggle("active", l === link));
+      moveIndicator(link);
+    });
+  });
+  nav.addEventListener("mouseleave", () => moveIndicator(currentLink()));
+  window.addEventListener("load", () => moveIndicator(currentLink()));
+  window.addEventListener("resize", () => moveIndicator(currentLink()));
+
+  const sections = links.map(l => document.querySelector(l.getAttribute("href")));
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const index = sections.indexOf(entry.target);
+      links.forEach((l, i) => l.classList.toggle("active", i === index));
+      moveIndicator(currentLink());
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  sections.forEach(s => s && observer.observe(s));
+</script>
+
+</body>
+</html>
